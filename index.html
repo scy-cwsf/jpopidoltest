@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>測出你的本命偶像曲風！｜あなたの推しアイドルジャンル診断</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for playful interactive sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            idolPink: '#FF4D94',
+            idolBlue: '#0EA5E9',
+            idolYellow: '#FACC15',
+            idolPurple: '#8B5CF6',
+          },
+          boxShadow: {
+            pop: '0 6px 0 0 rgba(236, 72, 153, 0.22)',
+            popBlue: '0 6px 0 0 rgba(14, 165, 233, 0.22)',
+            card: '0 10px 25px -5px rgba(236, 72, 153, 0.12), 0 8px 10px -6px rgba(14, 165, 233, 0.08)',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-10px) rotate(4deg)' },
+            },
+            popIn: {
+              '0%': { opacity: '0', transform: 'scale(0.85) translateY(12px)' },
+              '70%': { transform: 'scale(1.03) translateY(-2px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            },
+            stickerSlap: {
+              '0%': { opacity: '0', transform: 'scale(2.2) rotate(-18deg)' },
+              '70%': { opacity: '1', transform: 'scale(0.92) rotate(5deg)' },
+              '100%': { opacity: '1', transform: 'scale(1) rotate(var(--rot, 0deg))' },
+            },
+          },
+          animation: {
+            floatSlow: 'floatSlow 5s ease-in-out infinite',
+            popIn: 'popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            stickerSlap: 'stickerSlap 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-50 via-white to-sky-50 text-slate-800 font-sans selection:bg-pink-200 selection:text-pink-900 overflow-x-hidden relative">
+
+  <!-- Decorative Floating Background Icons (non-interactive) -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="absolute -top-16 -left-16 w-64 h-64 bg-pink-200/40 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-20 w-72 h-72 bg-sky-200/40 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-20 left-1/4 w-72 h-72 bg-amber-200/35 rounded-full blur-3xl"></div>
+
+    <!-- Floating Cute SVG Stars & Notes -->
+    <svg class="hidden sm:block absolute top-20 left-8 w-9 h-9 text-pink-300/70 animate-floatSlow" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+    </svg>
+    <svg class="hidden sm:block absolute top-32 right-12 w-10 h-10 text-sky-300/70 animate-floatSlow" style="animation-delay: 1.5s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+    </svg>
+    <svg class="hidden sm:block absolute bottom-24 left-12 w-8 h-8 text-amber-300/80 animate-floatSlow" style="animation-delay: 0.8s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+    </svg>
+    <svg class="hidden sm:block absolute bottom-20 right-10 w-9 h-9 text-purple-300/70 animate-floatSlow" style="animation-delay: 2.2s;" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M21 3v12.5a3.5 3.5 0 1 1-2-3.16V6.84l-9 2.25v8.41a3.5 3.5 0 1 1-2-3.16V7l13-4z"/>
+    </svg>
+  </div>
+
+  <!-- Main App Container -->
+  <div class="relative z-10 max-w-3xl mx-auto px-4 py-5 sm:py-8 flex flex-col min-h-screen">
+
+    <!-- Top Header & Navigation Bar -->
+    <header class="mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="inline-flex items-center gap-2 bg-white/90 backdrop-blur border-2 border-pink-200 rounded-full px-3.5 py-1.5 shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-500 to-sky-400 animate-pulse"></span>
+          <span class="text-xs sm:text-sm font-bold text-pink-600 tracking-wide">CWSF偶像就是你！</span>
+        </div>
+
+        <!-- Sound Toggle Button -->
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-pink-50 active:scale-95 transition border-2 border-slate-200 rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-600 shadow-sm cursor-pointer">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">音效：開</span>
+        </button>
+      </div>
+
+      <!-- Segmented Navigation Tabs -->
+      <nav class="grid grid-cols-2 gap-1.5 bg-white/85 backdrop-blur p-1.5 rounded-2xl border-2 border-pink-100 shadow-sm" aria-label="功能切換">
+        <button id="tab-quiz" type="button" onclick="switchTab('quiz')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-gradient-to-r from-pink-500 to-rose-400 text-white shadow-sm">
+          <span>✨</span><span>心理測驗</span>
+        </button>
+        <button id="tab-board" type="button" onclick="switchTab('board')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-slate-600 hover:bg-pink-50">
+          <span>🎨</span><span>貼紙投票牆</span>
+          <span id="navTotalBadge" class="ml-0.5 bg-pink-100 text-pink-600 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Dynamic Content Stage -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- ==================== TAB 1: QUIZ VIEW ==================== -->
+      <section id="view-quiz" class="flex-1 flex flex-col">
+
+        <!-- 1A. Start Card (起點卡) -->
+        <div id="quiz-start" class="bg-white/95 backdrop-blur rounded-3xl border-4 border-pink-200 shadow-card p-6 sm:p-9 text-center animate-popIn">
+          <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-pink-100 text-pink-700 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-4 border border-pink-200">
+            <span>🎤</span>
+            <span>あなたの推しアイドルジャンル診断</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 mb-3 leading-snug">
+            測出你的<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-500 to-sky-500">本命偶像曲風</span>！
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-600 font-medium max-w-md mx-auto mb-6 leading-relaxed">
+            跟著粉紅與天藍箭嘴答完 <span class="font-extrabold text-pink-600">5 題</span> 趣味提問，探索你內心最熱愛的日系偶像流派，並於結果貼上專屬圓點貼紙投票！
+          </p>
+
+          <!-- Cute Visual Preview Badges of the 4 Genres -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-7 max-w-xl mx-auto">
+            <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5 flex flex-col items-center">
+              <span class="text-xl mb-1">🎀</span>
+              <span class="text-xs font-extrabold text-pink-700">王道青春系</span>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-2.5 flex flex-col items-center">
+              <span class="text-xl mb-1">🎸</span>
+              <span class="text-xs font-extrabold text-rose-700">搖滾重金屬系</span>
+            </div>
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 flex flex-col items-center">
+              <span class="text-xl mb-1">💎</span>
+              <span class="text-xs font-extrabold text-sky-700">電音時尚舞曲</span>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 flex flex-col items-center">
+              <span class="text-xl mb-1">⚡</span>
+              <span class="text-xs font-extrabold text-amber-700">二次元電波系</span>
+            </div>
+          </div>
+
+          <!-- Start Trigger Button -->
+          <button type="button" onclick="startQuiz()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-pink-500 via-rose-500 to-pink-500 hover:brightness-105 active:translate-y-1 transition text-white font-black text-base sm:text-lg px-9 py-4 rounded-2xl shadow-pop cursor-pointer">
+            <span>起點（Start）➔ 前往 Q1</span>
+          </button>
+
+          <p class="text-xs text-slate-400 mt-4 font-medium">
+            ⏱️ 全程僅需約 30 秒・支援手機與開放日攤位平板即場體驗
+          </p>
+        </div>
+
+        <!-- 1B. Active Question Card (Q1 - Q5) -->
+        <div id="quiz-question" class="hidden flex-col">
+          <!-- Progress Bar & Path Trail -->
+          <div class="bg-white/90 backdrop-blur rounded-2xl border-2 border-slate-100 p-3.5 mb-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+              <span id="qStepLabel" class="text-pink-600">第 1 / 5 題</span>
+              <span id="qCardBadge" class="bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full text-xs">Q1｜耳機聽歌首選</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-2">
+              <div id="qProgressBar" class="h-full bg-gradient-to-r from-pink-500 to-sky-400 rounded-full transition-all duration-300" style="width: 20%;"></div>
+            </div>
+            <!-- Breadcrumb Path -->
+            <div id="qPathTrail" class="flex flex-wrap items-center gap-1 text-[11px] font-bold text-slate-400">
+              <span class="text-pink-500">Start</span>
+              <span>➔</span>
+              <span class="text-slate-700">Q1</span>
+            </div>
+          </div>
+
+          <!-- Question Main Card -->
+          <div id="qCardContainer" class="bg-white/95 backdrop-blur rounded-3xl border-4 border-pink-200 shadow-card p-5 sm:p-8 animate-popIn">
+            <div class="flex items-center justify-between mb-3">
+              <span id="qCategoryPill" class="inline-flex items-center gap-1.5 bg-pink-50 border border-pink-200 text-pink-600 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full">
+                🎧 耳機聽歌首選
+              </span>
+              <button id="qBackBtn" type="button" onclick="goBackStep()" class="text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-700 px-2.5 py-1 rounded-xl hover:bg-slate-100 transition cursor-pointer">
+                ← 上一題
+              </button>
+            </div>
+
+            <h2 id="qTitleText" class="text-xl sm:text-2xl font-black text-slate-900 mb-6 leading-relaxed">
+              平時戴上耳機聽歌，你最先被什麼吸引？
+            </h2>
+
+            <!-- Option Buttons (Pink Arrow vs Sky Blue Arrow) -->
+            <div class="space-y-4">
+              <!-- Pink Option (A / 1) -->
+              <button id="optPinkBtn" type="button" onclick="selectOption(0)" class="group w-full text-left bg-gradient-to-br from-pink-50 to-white hover:from-pink-100/80 hover:to-pink-50 active:translate-y-0.5 transition border-2 border-pink-300 hover:border-pink-500 rounded-2xl p-4 sm:p-5 shadow-pop cursor-pointer">
+                <div class="flex items-start gap-3.5">
+                  <div id="optPinkBadge" class="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 to-rose-400 text-white font-black text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+                    A
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span id="optPinkArrowLabel" class="text-[11px] font-extrabold text-pink-600 bg-pink-100 px-2 py-0.5 rounded-full">粉紅箭嘴 ➔ Q2-A</span>
+                    </div>
+                    <p id="optPinkText" class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+                      輕快好記的旋律、充滿感染力的歌聲
+                    </p>
+                  </div>
+                  <div class="shrink-0 self-center text-pink-400 group-hover:translate-x-1 transition text-lg font-black">➔</div>
+                </div>
+              </button>
+
+              <!-- Sky Blue Option (B / 2) -->
+              <button id="optBlueBtn" type="button" onclick="selectOption(1)" class="group w-full text-left bg-gradient-to-br from-sky-50 to-white hover:from-sky-100/80 hover:to-sky-50 active:translate-y-0.5 transition border-2 border-sky-300 hover:border-sky-500 rounded-2xl p-4 sm:p-5 shadow-popBlue cursor-pointer">
+                <div class="flex items-start gap-3.5">
+                  <div id="optBlueBadge" class="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-500 text-white font-black text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+                    B
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span id="optBlueArrowLabel" class="text-[11px] font-extrabold text-sky-600 bg-sky-100 px-2 py-0.5 rounded-full">天藍箭嘴 ➔ Q2-B</span>
+                    </div>
+                    <p id="optBlueText" class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+                      強勁重低音、樂器演奏或超炸節奏
+                    </p>
+                  </div>
+                  <div class="shrink-0 self-center text-sky-400 group-hover:translate-x-1 transition text-lg font-black">➔</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1C. Result Card (結果揭曉 + 貼紙投票) -->
+        <div id="quiz-result" class="hidden flex-col animate-popIn">
+          <div id="resOuterCard" class="bg-white/95 backdrop-blur rounded-3xl border-4 border-pink-300 shadow-card overflow-hidden">
+            <!-- Result Theme Header -->
+            <div id="resHeaderBg" class="bg-gradient-to-r from-pink-500 to-rose-400 text-white p-6 sm:p-7 text-center relative">
+              <span id="resNumberPill" class="inline-block bg-white/25 backdrop-blur text-white text-xs font-extrabold px-3.5 py-1 rounded-full mb-2">
+                【結果 1】你的命定日系偶像曲風
+              </span>
+              <div id="resEmoji" class="text-4xl sm:text-5xl mb-2">🎀</div>
+              <h2 id="resNameZh" class="text-2xl sm:text-3xl font-black tracking-wide mb-1">王道青春系</h2>
+              <p id="resNameJp" class="text-sm sm:text-base font-bold text-white/90">王道アイドルポップ｜Orthodox Idol Pop</p>
+            </div>
+
+            <!-- Result Body -->
+            <div class="p-5 sm:p-7">
+              <!-- Description -->
+              <p id="resDesc" class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed mb-5 bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                你喜歡最純粹的偶像魅力！旋律輕快明亮、充滿正能量與成長感，燦爛的笑容最能打動你。
+              </p>
+
+              <!-- Representative Artists -->
+              <div class="mb-5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">🌟 必聽代表偶像（點擊可切換代表曲）</h3>
+                <div id="resArtists" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Representative Group MV Card (Thumbnail + YouTube Link) -->
+              <div class="mb-6 bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-pink-500 text-white text-xs shrink-0">🎬</span>
+                    <div class="min-w-0">
+                      <p class="text-[11px] font-bold text-pink-300 uppercase tracking-wider">代表團體 MV 推薦</p>
+                      <p id="bgmSongTitle" class="text-xs sm:text-sm font-black text-white truncate">載入中...</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="shuffleResultBgm()" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0">
+                    🎲 換一首
+                  </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-800 via-slate-800 to-pink-950/70 rounded-xl p-3.5 sm:p-4 border border-white/15">
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+                    <!-- MV Thumbnail Preview -->
+                    <a id="bgmThumbLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="group relative w-full sm:w-40 aspect-video rounded-lg overflow-hidden bg-slate-950 border border-white/15 shrink-0 block">
+                      <img
+                        id="bgmThumbImg"
+                        src="https://placehold.co/320x180/1e293b/f472b6?text=J-Pop+MV"
+                        onerror="this.onerror=null;this.src='https://placehold.co/320x180/1e293b/f472b6?text=Idol+MV';"
+                        alt="代表曲封面"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      />
+                      <div class="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition flex items-center justify-center">
+                        <span class="w-10 h-10 rounded-full bg-rose-600/95 text-white flex items-center justify-center text-sm shadow-lg group-hover:scale-110 transition">▶</span>
+                      </div>
+                    </a>
+
+                    <!-- Track Info & YouTube Link -->
+                    <div class="flex-1 min-w-0 w-full">
+                      <span class="inline-block text-[11px] font-bold text-amber-300 bg-amber-400/15 px-2.5 py-0.5 rounded-full mb-1">
+                        📺 YouTube 官方 MV
+                      </span>
+                      <p id="bgmFallbackArtist" class="text-sm sm:text-base font-black text-white truncate">代表團體</p>
+                      <p id="bgmFallbackTrack" class="text-xs text-slate-300 mt-0.5 truncate">代表曲目</p>
+
+                      <div class="mt-3">
+                        <a id="bgmFallbackYtBtn" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 active:scale-95 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow transition">
+                          <span>前往 YouTube 觀看 MV</span>
+                          <span>↗</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Journey Path Summary -->
+              <div class="mb-6">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">🗺️ 你的測驗足跡</h3>
+                <div id="resPathBadges" class="flex flex-wrap items-center gap-1.5 text-xs font-bold"></div>
+              </div>
+
+              <!-- Interactive Sticker Voting Box -->
+              <div id="resVoteBox" class="bg-gradient-to-br from-amber-50 via-pink-50 to-sky-50 border-2 border-dashed border-pink-300 rounded-2xl p-4 sm:p-5 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="text-sm sm:text-base font-black text-slate-800">🎯 挑選貼紙顏色，為你的本命曲風投票！</h3>
+                    <p class="text-xs text-slate-500 font-medium">點擊下方圓點貼紙選色，再按下貼紙投票按鈕</p>
+                  </div>
+                  <span id="votedStatusBadge" class="hidden bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full">
+                    ✅ 已成功貼上貼紙！
+                  </span>
+                </div>
+
+                <!-- Sticker Color Picker -->
+                <div id="stickerColorPicker" class="flex flex-wrap items-center gap-2.5 mb-4"></div>
+
+                <!-- Cast Vote Button -->
+                <button id="castVoteBtn" type="button" onclick="castStickerVote()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-pink-500 to-sky-500 hover:brightness-105 active:scale-[0.99] transition text-white font-black text-sm sm:text-base shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                  <span>貼上我的應援貼紙！</span>
+                  <span>✨</span>
+                </button>
+              </div>
+
+              <!-- Bottom Action Buttons -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="switchTab('board')" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>🎨</span><span>查看貼紙投票牆</span>
+                </button>
+                <button type="button" onclick="copyResultText()" class="py-3 px-4 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>📋</span><span>複製測驗結果</span>
+                </button>
+                <button type="button" onclick="restartQuiz()" class="py-3 px-4 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>🔄</span><span>重新測驗 / 下一位</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: STICKER VOTING BOARD ==================== -->
+      <section id="view-board" class="hidden flex-col animate-popIn">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border-4 border-sky-200 shadow-card p-5 sm:p-7">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+            <div>
+              <span class="inline-block bg-sky-100 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full mb-1.5">
+                下半部：橫條式貼紙投票區
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                實時人氣貼紙投票牆 🎨
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                總投票數：<span id="boardTotalVotes" class="font-black text-pink-600 text-base">0</span> 張圓點貼紙
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="restartQuiz(); switchTab('quiz');" class="bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                ✨ 去測驗投票
+              </button>
+              <button type="button" onclick="openResetModal()" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-500 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer" title="攤位工作人員重置投票">
+                🗑️ 重置
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Horizontal Sticker Bars (matching Test.docx layout) -->
+          <div id="stickerBarsContainer" class="space-y-4"></div>
+
+          <!-- Direct Quick-Stick Note for Booth Visitors -->
+          <div class="mt-5 bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <span class="font-bold">💡 攤位模式提示：所有貼紙會自動儲存在本裝置中，賓客完成測驗即可貼紙累積人氣；也可直接點擊各曲風右側的「+ 快速貼紙」補貼。</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs text-slate-400 font-medium py-2">
+      CWSF偶像就是你！｜偶像 × J-Pop 多元曲風大探索・互動心理測驗小工具
+    </footer>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (NO native confirm/alert!) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-rose-200 max-w-sm w-full p-6 shadow-2xl animate-popIn">
+      <div class="text-3xl mb-2 text-center">⚠️</div>
+      <h3 class="text-lg font-black text-slate-900 text-center mb-2">確定要清空所有貼紙投票？</h3>
+      <p class="text-sm text-slate-600 text-center mb-5 leading-relaxed">
+        此操作會清除目前投票牆上累積的所有圓點貼紙紀錄（適合開放日正式開始前歸零測試數據）。
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeResetModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+          取消
+        </button>
+        <button type="button" onclick="confirmResetVotes()" class="py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition cursor-pointer">
+          確定清空
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification -->
+  <div id="toastMsg" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-4 transition-all duration-300 bg-slate-900/95 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2 whitespace-nowrap">
+    <span id="toastIcon">✨</span>
+    <span id="toastText">已完成！</span>
+  </div>
+
+  <script>
+    /**
+     * =====================================================================
+     * DATA MODEL (Strictly aligned with Test.docx content & routing)
+     * =====================================================================
+     */
+    const QUIZ_NODES = {
+      'Q1': {
+        id: 'Q1',
+        step: 1,
+        badge: 'Q1｜耳機聽歌首選',
+        icon: '🎧',
+        category: '耳機聽歌首選',
+        question: '平時戴上耳機聽歌，你最先被什麼吸引？',
+        options: [
+          {
+            label: 'A',
+            colorType: 'pink',
+            text: '輕快好記的旋律、充滿感染力的歌聲',
+            next: 'Q2-A',
+          },
+          {
+            label: 'B',
+            colorType: 'blue',
+            text: '強勁重低音、樂器演奏或超炸節奏',
+            next: 'Q2-B',
+          },
+        ],
+      },
+      'Q2-A': {
+        id: 'Q2-A',
+        step: 2,
+        badge: 'Q2-A｜旋律色彩',
+        icon: '🎨',
+        category: '旋律色彩',
+        question: '你更喜歡哪種旋律色彩？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '溫暖明亮、青春感滿滿',
+            next: 'Q3-A',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '甜美外表下藏著一點反叛或神秘感',
+            next: 'Q3-B',
+          },
+        ],
+      },
+      'Q2-B': {
+        id: 'Q2-B',
+        step: 2,
+        badge: 'Q2-B｜節奏律動',
+        icon: '🥁',
+        category: '節奏律動',
+        question: '哪種節奏最能讓你跟著點頭？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '酷炫俐落的電子舞曲與 R&B 節拍',
+            next: 'Q3-B',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '超高速、充滿動漫熱血感的疾走旋律',
+            next: 'Q3-A',
+          },
+        ],
+      },
+      'Q3-A': {
+        id: 'Q3-A',
+        step: 3,
+        badge: 'Q3-A｜舞台視覺',
+        icon: '👗',
+        category: '舞台視覺',
+        question: '舞台上哪種視覺風格最吸引你？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '閃亮華麗的公主風，或整齊的青春制服',
+            next: 'Q4-A',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '暗黑龐克、搖滾皮衣配重金屬元素',
+            next: 'Q4-B',
+          },
+        ],
+      },
+      'Q3-B': {
+        id: 'Q3-B',
+        step: 3,
+        badge: 'Q3-B｜舞台魅力',
+        icon: '🌟',
+        category: '舞台魅力',
+        question: '你最欣賞偶像在台上的哪種表現？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '刀群舞般整齊劃一的高難度舞蹈動作',
+            next: 'Q4-B',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '彷彿打破次元壁、充滿戲劇張力與世界觀',
+            next: 'Q4-A',
+          },
+        ],
+      },
+      'Q4-A': {
+        id: 'Q4-A',
+        step: 4,
+        badge: 'Q4-A｜追星動力',
+        icon: '💖',
+        category: '追星動力',
+        question: '支持偶像最大的樂趣是什麼？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '見證他們從零開始努力、一步步成長',
+            next: 'Q5-A',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '被高水準唱跳實力與專業舞台魅力折服',
+            next: 'Q5-B',
+          },
+        ],
+      },
+      'Q4-B': {
+        id: 'Q4-B',
+        step: 4,
+        badge: 'Q4-B｜現場氣氛',
+        icon: '📣',
+        category: '現場氣氛',
+        question: '在演唱會台下，你最想體驗哪種氣氛？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '全場齊心大喊應援口號（Call），熱血沸騰',
+            next: 'Q5-B',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '沉浸在獨特奇幻的音樂世界裡',
+            next: 'Q5-A',
+          },
+        ],
+      },
+      'Q5-A': {
+        id: 'Q5-A',
+        step: 5,
+        badge: 'Q5-A｜理念信念',
+        icon: '🔥',
+        category: '理念信念',
+        question: '哪句話最能代表你的音樂靈魂？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '「王道才是永恒！元氣與笑容能拯救世界！」',
+            next: 'R1',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '「次元壁算什麼？洗腦旋律與奇幻設定才是浪漫！」',
+            next: 'R4',
+          },
+        ],
+      },
+      'Q5-B': {
+        id: 'Q5-B',
+        step: 5,
+        badge: 'Q5-B｜舞台震撼',
+        icon: '⚡',
+        category: '舞台震撼',
+        question: '哪種舞台震撼最讓你無法抗拒？',
+        options: [
+          {
+            label: '1',
+            colorType: 'pink',
+            text: '「可愛與重金屬的反差衝擊，現場跟著搖滾嘶吼！」',
+            next: 'R2',
+          },
+          {
+            label: '2',
+            colorType: 'blue',
+            text: '「前衛電音加上零失誤神級群舞，型格度滿分！」',
+            next: 'R3',
+          },
+        ],
+      },
+    };
+
+    const RESULTS = {
+      'R1': {
+        id: 'R1',
+        num: 1,
+        nameZh: '王道青春系',
+        nameJp: '王道アイドルポップ',
+        nameEn: 'Orthodox Idol Pop',
+        emoji: '🎀',
+        artists: ['早安少女組。', '浪花男子'],
+        songs: [
+          {
+            artist: '早安少女組。',
+            title: 'モーニング娘。『LOVEマシーン』',
+            videoId: '6A7j6eryPV4',
+          },
+          {
+            artist: '浪花男子',
+            title: 'なにわ男子 - 初心LOVE（うぶらぶ）',
+            videoId: 'e955oEATDBo',
+          },
+        ],
+        description:
+          '你喜歡最純粹經典的偶像魅力！旋律輕快明亮、充滿元氣與正能量，服裝華麗甜美，陪伴偶像一起成長、揮動螢光棒應援就是你最幸福的時刻！',
+        headerGradient: 'from-pink-500 via-rose-400 to-pink-400',
+        borderClass: 'border-pink-300',
+        barBg: 'bg-pink-50/80',
+        barBorder: 'border-pink-300',
+        barAccent: 'bg-pink-500',
+        badgeClass: 'bg-pink-100 text-pink-700',
+      },
+      'R2': {
+        id: 'R2',
+        num: 2,
+        nameZh: '搖滾與重金屬系',
+        nameJp: 'ロック・メタル系',
+        nameEn: 'Idol Rock / Kawaii Metal',
+        emoji: '🎸',
+        artists: ['BABYMETAL', 'BiSH'],
+        songs: [
+          {
+            artist: 'BABYMETAL',
+            title: 'BABYMETAL - ギミチョコ！！(Gimme chocolate!!)',
+            videoId: 'WIKqgE4BwAY',
+          },
+          {
+            artist: 'BiSH',
+            title: 'BiSH / プロミスザスター',
+            videoId: 'ox8WVRnb8GA',
+          },
+        ],
+        description:
+          '你不愛按牌理出牌！將甜美唱腔與重金屬、龐克搖滾結合的強烈反差感最能點燃你的熱血，現場爆發力十足的舞台演出最讓你著迷！',
+        headerGradient: 'from-rose-700 via-red-600 to-orange-500',
+        borderClass: 'border-rose-300',
+        barBg: 'bg-rose-50/80',
+        barBorder: 'border-rose-300',
+        barAccent: 'bg-rose-600',
+        badgeClass: 'bg-rose-100 text-rose-700',
+      },
+      'R3': {
+        id: 'R3',
+        num: 3,
+        nameZh: '電音與時尚舞曲系',
+        nameJp: 'エレクトロ・ダンス系',
+        nameEn: 'Electro / Dance Idol',
+        emoji: '💎',
+        artists: ['Perfume', 'JO1'],
+        songs: [
+          {
+            artist: 'Perfume',
+            title: 'Perfume「ポリリズム」',
+            videoId: 'KbiSxunJatM',
+          },
+          {
+            artist: 'JO1',
+            title: 'JO1『無限大(INFINITY)』',
+            videoId: 'U-n1BR5JCDI',
+          },
+        ],
+        description:
+          '你是極致的視覺與節奏控！融合 Techno 電音、R&B 與刀群舞般整齊俐落的高難度舞蹈，前衛時尚又充滿國際感的型格舞台最對你胃口！',
+        headerGradient: 'from-sky-500 via-cyan-500 to-blue-500',
+        borderClass: 'border-sky-300',
+        barBg: 'bg-sky-50/80',
+        barBorder: 'border-sky-300',
+        barAccent: 'bg-sky-500',
+        badgeClass: 'bg-sky-100 text-sky-700',
+      },
+      'R4': {
+        id: 'R4',
+        num: 4,
+        nameZh: '二次元與電波系',
+        nameJp: '二次元・電波系',
+        nameEn: '2D / Denpa Idol',
+        emoji: '⚡',
+        artists: ['Love Live!', '電波組.inc'],
+        songs: [
+          {
+            artist: 'Love Live!',
+            title: "μ's「Snow halation」",
+            videoId: 'vJ3jNTH2QL0',
+          },
+          {
+            artist: '電波組.inc',
+            title: 'でんぱ組.inc「でんでんぱっしょん」',
+            videoId: 'fMHj3U3-RA4',
+          },
+        ],
+        description:
+          '你熱愛獨一無二的日本次文化！無論是打破次元壁的動漫聲優企劃，還是節奏超快、一聽就停不下來的奇幻洗腦電波旋律，都是你的最愛！',
+        headerGradient: 'from-amber-400 via-orange-400 to-purple-500',
+        borderClass: 'border-amber-300',
+        barBg: 'bg-amber-50/80',
+        barBorder: 'border-amber-300',
+        barAccent: 'bg-amber-500',
+        badgeClass: 'bg-amber-100 text-amber-800',
+      },
+    };
+
+    // Colorful Dot Stickers (like real stationery round dot stickers for Open Day!)
+    const STICKER_COLORS = [
+      { id: 'pink', name: '應援粉', hex: '#EC4899', ring: 'ring-pink-400' },
+      { id: 'sky', name: '天空藍', hex: '#0EA5E9', ring: 'ring-sky-400' },
+      { id: 'amber', name: '元氣黃', hex: '#FACC15', ring: 'ring-amber-400' },
+      { id: 'purple', name: '夢幻紫', hex: '#A855F7', ring: 'ring-purple-400' },
+      { id: 'emerald', name: '薄荷綠', hex: '#10B981', ring: 'ring-emerald-400' },
+      { id: 'rose', name: '熱血紅', hex: '#F43F5E', ring: 'ring-rose-400' },
+    ];
+
+    /**
+     * =====================================================================
+     * APPLICATION STATE & SAFE STORAGE
+     * =====================================================================
+     */
+    const STORAGE_KEY = 'jpop_idol_quiz_stickers_v1';
+    let currentTab = 'quiz';
+    let currentNodeId = null; // null = Start Screen, 'Q1'..'Q5-B' = Question, 'R1'..'R4' = Result
+    let historyStack = []; // [{ nodeId, choiceIndex, arrowType }]
+    let selectedStickerColor = STICKER_COLORS[0].hex;
+    let hasVotedThisRound = false;
+    let soundEnabled = true;
+    let synth = null;
+    let currentBgmIndex = 0;
+
+    // Default seed data (starts clean at 0 so Open Day booth counts accurately!)
+    let votesData = {
+      R1: [],
+      R2: [],
+      R3: [],
+      R4: [],
+    };
+
+    function loadVotes() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.R1)) {
+            votesData = parsed;
+          }
+        }
+      } catch (e) {
+        // Fallback to in-memory storage if iframe blocks localStorage
+      }
+    }
+
+    function saveVotes() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(votesData));
+      } catch (e) {
+        // Ignore storage restriction gracefully
+      }
+    }
+
+    /**
+     * =====================================================================
+     * SOUND EFFECTS (Tone.js with safe try/catch)
+     * =====================================================================
+     */
+    function playSound(type) {
+      if (!soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.2 },
+            volume: -10,
+          }).toDestination();
+        }
+        const now = Tone.now();
+        if (type === 'clickPink') {
+          synth.triggerAttackRelease('E5', '16n', now);
+        } else if (type === 'clickBlue') {
+          synth.triggerAttackRelease('G5', '16n', now);
+        } else if (type === 'start') {
+          synth.triggerAttackRelease(['C5', 'E5'], '16n', now);
+        } else if (type === 'result') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.08);
+          synth.triggerAttackRelease('G5', '16n', now + 0.16);
+          synth.triggerAttackRelease('C6', '8n', now + 0.24);
+        } else if (type === 'sticker') {
+          synth.triggerAttackRelease('A5', '32n', now);
+          synth.triggerAttackRelease('D6', '16n', now + 0.06);
+        }
+      } catch (e) {
+        // Silently ignore audio errors
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? '音效：開' : '音效：關';
+      if (soundEnabled) playSound('start');
+    }
+
+    /**
+     * =====================================================================
+     * NAVIGATION & UI HELPERS
+     * =====================================================================
+     */
+    function switchTab(tab) {
+      currentTab = tab;
+      const views = ['quiz', 'board'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tab-${v}`);
+        if (v === tab) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+          btn.className =
+            'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-gradient-to-r from-pink-500 to-rose-400 text-white shadow-sm';
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+          btn.className =
+            'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-slate-600 hover:bg-pink-50';
+        }
+      });
+
+      if (tab === 'board') {
+        renderVotingBoard();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(icon, text) {
+      const el = document.getElementById('toastMsg');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = text;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function getTotalVotes() {
+      return votesData.R1.length + votesData.R2.length + votesData.R3.length + votesData.R4.length;
+    }
+
+    function updateTotalBadges() {
+      const total = getTotalVotes();
+      document.getElementById('navTotalBadge').textContent = total;
+      const boardTotal = document.getElementById('boardTotalVotes');
+      if (boardTotal) boardTotal.textContent = total;
+    }
+
+    /**
+     * =====================================================================
+     * QUIZ ENGINE
+     * =====================================================================
+     */
+    function startQuiz() {
+      playSound('start');
+      currentNodeId = 'Q1';
+      historyStack = [];
+      hasVotedThisRound = false;
+      renderQuizState();
+    }
+
+    function restartQuiz() {
+      playSound('start');
+      currentNodeId = null;
+      historyStack = [];
+      hasVotedThisRound = false;
+      renderQuizState();
+    }
+
+    function selectOption(optIndex) {
+      const node = QUIZ_NODES[currentNodeId];
+      if (!node) return;
+      const chosen = node.options[optIndex];
+      playSound(chosen.colorType === 'pink' ? 'clickPink' : 'clickBlue');
+
+      historyStack.push({
+        nodeId: currentNodeId,
+        choiceIndex: optIndex,
+        label: chosen.label,
+        colorType: chosen.colorType,
+      });
+
+      currentNodeId = chosen.next;
+      if (RESULTS[currentNodeId]) {
+        playSound('result');
+      }
+      renderQuizState();
+    }
+
+    function goBackStep() {
+      if (historyStack.length === 0) {
+        currentNodeId = null;
+      } else {
+        const prev = historyStack.pop();
+        currentNodeId = prev.nodeId;
+      }
+      playSound('clickBlue');
+      renderQuizState();
+    }
+
+    function renderQuizState() {
+      const startEl = document.getElementById('quiz-start');
+      const qEl = document.getElementById('quiz-question');
+      const resEl = document.getElementById('quiz-result');
+
+      startEl.classList.add('hidden');
+      qEl.classList.add('hidden');
+      qEl.classList.remove('flex');
+      resEl.classList.add('hidden');
+      resEl.classList.remove('flex');
+
+      if (!currentNodeId) {
+        startEl.classList.remove('hidden');
+        return;
+      }
+
+      if (QUIZ_NODES[currentNodeId]) {
+        const node = QUIZ_NODES[currentNodeId];
+        qEl.classList.remove('hidden');
+        qEl.classList.add('flex');
+
+        // Animate card entry
+        const card = document.getElementById('qCardContainer');
+        card.classList.remove('animate-popIn');
+        void card.offsetWidth;
+        card.classList.add('animate-popIn');
+
+        // Progress & Header
+        document.getElementById('qStepLabel').textContent = `第 ${node.step} / 5 題`;
+        document.getElementById('qCardBadge').textContent = node.badge;
+        document.getElementById('qProgressBar').style.width = `${node.step * 20}%`;
+        document.getElementById('qCategoryPill').textContent = `${node.icon} ${node.category}`;
+        document.getElementById('qTitleText').textContent = node.question;
+
+        // Breadcrumb Trail
+        const trailParts = ['<span class="text-pink-500">Start</span>'];
+        historyStack.forEach((h) => {
+          const arrowColor = h.colorType === 'pink' ? 'text-pink-500' : 'text-sky-500';
+          trailParts.push(`<span class="text-slate-300">➔</span>`);
+          trailParts.push(`<span class="text-slate-500">${h.nodeId}</span>`);
+          trailParts.push(`<span class="${arrowColor}">(${h.label})</span>`);
+        });
+        trailParts.push('<span class="text-slate-300">➔</span>');
+        trailParts.push(`<span class="text-slate-800 bg-pink-100 px-1.5 py-0.5 rounded">${node.id}</span>`);
+        document.getElementById('qPathTrail').innerHTML = trailParts.join('');
+
+        // Pink Option (0)
+        const opt0 = node.options[0];
+        const next0Label = RESULTS[opt0.next] ? `【結果 ${RESULTS[opt0.next].num}】` : opt0.next;
+        document.getElementById('optPinkBadge').textContent = opt0.label;
+        document.getElementById('optPinkArrowLabel').textContent = `粉紅箭嘴 ➔ ${next0Label}`;
+        document.getElementById('optPinkText').textContent = opt0.text;
+
+        // Blue Option (1)
+        const opt1 = node.options[1];
+        const next1Label = RESULTS[opt1.next] ? `【結果 ${RESULTS[opt1.next].num}】` : opt1.next;
+        document.getElementById('optBlueBadge').textContent = opt1.label;
+        document.getElementById('optBlueArrowLabel').textContent = `天藍箭嘴 ➔ ${next1Label}`;
+        document.getElementById('optBlueText').textContent = opt1.text;
+
+        return;
+      }
+
+      if (RESULTS[currentNodeId]) {
+        renderResultScreen(RESULTS[currentNodeId]);
+        resEl.classList.remove('hidden');
+        resEl.classList.add('flex');
+      }
+    }
+
+    function renderResultScreen(res) {
+      const outer = document.getElementById('resOuterCard');
+      outer.className = `bg-white/95 backdrop-blur rounded-3xl border-4 ${res.borderClass} shadow-card overflow-hidden`;
+
+      const headerBg = document.getElementById('resHeaderBg');
+      headerBg.className = `bg-gradient-to-r ${res.headerGradient} text-white p-6 sm:p-7 text-center relative`;
+
+      document.getElementById('resNumberPill').textContent = `【結果 ${res.num}】你的命定日系偶像曲風`;
+      document.getElementById('resEmoji').textContent = res.emoji;
+      document.getElementById('resNameZh').textContent = res.nameZh;
+      document.getElementById('resNameJp').textContent = `${res.nameJp}｜${res.nameEn}`;
+      document.getElementById('resDesc').textContent = res.description;
+
+      // Pick a random BGM song from this result's representative groups
+      const songs = res.songs || [];
+      currentBgmIndex = songs.length > 0 ? Math.floor(Math.random() * songs.length) : 0;
+      applyResultBgm(res, currentBgmIndex);
+
+      // Artists chips (clickable to switch BGM to that artist's song)
+      const artistsEl = document.getElementById('resArtists');
+      artistsEl.innerHTML = res.artists
+        .map(
+          (a, idx) =>
+            `<button type="button" onclick="selectArtistBgm(${idx})" class="${res.badgeClass} hover:brightness-95 active:scale-95 transition px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border border-current/15 cursor-pointer">🎵 ${a}</button>`
+        )
+        .join('');
+
+      // Path Summary
+      const pathEl = document.getElementById('resPathBadges');
+      const badges = historyStack.map((h) => {
+        const cls =
+          h.colorType === 'pink'
+            ? 'bg-pink-100 text-pink-700 border-pink-200'
+            : 'bg-sky-100 text-sky-700 border-sky-200';
+        return `<span class="px-2 py-0.5 rounded-lg border ${cls}">${h.nodeId}・選${h.label}</span><span class="text-slate-300">➔</span>`;
+      });
+      badges.push(`<span class="px-2.5 py-0.5 rounded-lg font-black ${res.badgeClass}">結果 ${res.num}</span>`);
+      pathEl.innerHTML = badges.join('');
+
+      // Sticker Picker & Vote Button State
+      renderStickerColorPicker();
+      updateResultVoteUI();
+    }
+
+    function applyResultBgm(res, songIdx) {
+      const songs = res.songs || [];
+      if (songs.length === 0) return;
+      const safeIdx = songIdx % songs.length;
+      const song = songs[safeIdx];
+      const ytUrl = `https://www.youtube.com/watch?v=${song.videoId}`;
+      const thumbUrl = `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`;
+
+      const titleEl = document.getElementById('bgmSongTitle');
+      if (titleEl) titleEl.textContent = `${song.artist}｜${song.title}`;
+      document.getElementById('bgmFallbackArtist').textContent = `🎤 ${song.artist}`;
+      document.getElementById('bgmFallbackTrack').textContent = `代表曲目：${song.title}`;
+      document.getElementById('bgmFallbackYtBtn').href = ytUrl;
+      document.getElementById('bgmThumbLink').href = ytUrl;
+      document.getElementById('bgmThumbImg').src = thumbUrl;
+    }
+
+    function shuffleResultBgm() {
+      const res = RESULTS[currentNodeId];
+      if (!res || !res.songs || res.songs.length === 0) return;
+      currentBgmIndex = (currentBgmIndex + 1) % res.songs.length;
+      playSound('clickBlue');
+      applyResultBgm(res, currentBgmIndex);
+      showToast('🎬', `已切換代表曲：${res.songs[currentBgmIndex].artist}`);
+    }
+
+    function selectArtistBgm(idx) {
+      const res = RESULTS[currentNodeId];
+      if (!res || !res.songs || !res.songs[idx]) return;
+      currentBgmIndex = idx;
+      playSound('clickPink');
+      applyResultBgm(res, currentBgmIndex);
+      showToast('🎬', `已選擇代表曲：${res.songs[idx].title}`);
+    }
+
+    function renderStickerColorPicker() {
+      const picker = document.getElementById('stickerColorPicker');
+      picker.innerHTML = STICKER_COLORS.map((c) => {
+        const isSelected = selectedStickerColor === c.hex;
+        return `
+          <button type="button" onclick="chooseStickerColor('${c.hex}')"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border-2 transition cursor-pointer ${
+              isSelected ? 'border-slate-800 scale-105 shadow-sm' : 'border-slate-200 hover:border-slate-400'
+            }"
+            aria-label="選擇${c.name}貼紙">
+            <span class="w-4 h-4 rounded-full inline-block shadow-inner" style="background-color:${c.hex};"></span>
+            <span class="text-xs font-bold text-slate-700">${c.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function chooseStickerColor(hex) {
+      selectedStickerColor = hex;
+      playSound('clickPink');
+      renderStickerColorPicker();
+    }
+
+    function updateResultVoteUI() {
+      const btn = document.getElementById('castVoteBtn');
+      const badge = document.getElementById('votedStatusBadge');
+      if (hasVotedThisRound) {
+        badge.classList.remove('hidden');
+        btn.disabled = true;
+        btn.className =
+          'w-full py-3.5 px-5 rounded-xl bg-emerald-500 text-white font-black text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 opacity-90 cursor-default';
+        btn.innerHTML = '<span>已為本命曲風貼上圓點貼紙！</span><span>🎉</span>';
+      } else {
+        badge.classList.add('hidden');
+        btn.disabled = false;
+        btn.className =
+          'w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-pink-500 to-sky-500 hover:brightness-105 active:scale-[0.99] transition text-white font-black text-sm sm:text-base shadow-md flex items-center justify-center gap-2 cursor-pointer';
+        btn.innerHTML = '<span>貼上我的應援貼紙！</span><span>✨</span>';
+      }
+    }
+
+    function castStickerVote() {
+      if (hasVotedThisRound || !RESULTS[currentNodeId]) return;
+      const rot = Math.floor(Math.random() * 26) - 13;
+      votesData[currentNodeId].push({
+        color: selectedStickerColor,
+        rot,
+        ts: Date.now(),
+      });
+      saveVotes();
+      hasVotedThisRound = true;
+      playSound('sticker');
+      updateTotalBadges();
+      updateResultVoteUI();
+      showToast('🎨', `成功為「${RESULTS[currentNodeId].nameZh}」貼上圓點貼紙！`);
+    }
+
+    function quickAddSticker(resultId) {
+      const randomColor = STICKER_COLORS[Math.floor(Math.random() * STICKER_COLORS.length)].hex;
+      const rot = Math.floor(Math.random() * 26) - 13;
+      votesData[resultId].push({
+        color: randomColor,
+        rot,
+        ts: Date.now(),
+      });
+      saveVotes();
+      playSound('sticker');
+      updateTotalBadges();
+      renderVotingBoard(resultId);
+      showToast('✨', `已為「${RESULTS[resultId].nameZh}」新增 1 張圓點貼紙！`);
+    }
+
+    /**
+     * =====================================================================
+     * RENDER STICKER VOTING BOARD (4 Horizontal Bars)
+     * =====================================================================
+     */
+    function renderVotingBoard(animateGenreId = null) {
+      const container = document.getElementById('stickerBarsContainer');
+      const total = getTotalVotes();
+      updateTotalBadges();
+
+      const order = ['R1', 'R2', 'R3', 'R4'];
+      container.innerHTML = order
+        .map((id) => {
+          const res = RESULTS[id];
+          const stickers = votesData[id] || [];
+          const count = stickers.length;
+          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+          // Build sticker dots visual canvas
+          const stickersHtml =
+            count === 0
+              ? `<span class="text-xs text-slate-400 font-medium italic">尚未有貼紙，快來當第一位投票者吧！</span>`
+              : stickers
+                  .map((s, idx) => {
+                    const isNewest = animateGenreId === id && idx === stickers.length - 1;
+                    return `<span
+                      class="w-6 h-6 sm:w-7 sm:h-7 rounded-full inline-flex items-center justify-center shadow-sm border-2 border-white ${
+                        isNewest ? 'animate-stickerSlap' : ''
+                      }"
+                      style="background-color:${s.color}; --rot:${s.rot || 0}deg; transform: rotate(${s.rot || 0}deg);"
+                      title="應援貼紙 #${idx + 1}"
+                    ><span class="w-1.5 h-1.5 rounded-full bg-white/45 -translate-x-0.5 -translate-y-0.5"></span></span>`;
+                  })
+                  .join('');
+
+          return `
+            <div class="${res.barBg} border-2 ${res.barBorder} rounded-2xl p-4 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-lg">${res.emoji}</span>
+                    <h3 class="text-sm sm:text-base font-black text-slate-900">
+                      ${res.num}. ${res.nameZh}
+                    </h3>
+                    <span class="text-xs font-bold text-slate-500">（${res.nameJp}）</span>
+                  </div>
+                  <p class="text-xs text-slate-600 font-medium mt-0.5">
+                    代表：${res.artists.join('、')}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <div class="text-right">
+                    <span class="text-base sm:text-lg font-black text-slate-900">${count}</span>
+                    <span class="text-xs font-bold text-slate-500">票 (${pct}%)</span>
+                  </div>
+                  <button type="button" onclick="quickAddSticker('${id}')" class="bg-white hover:bg-slate-50 active:scale-95 border-2 border-slate-200 text-slate-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
+                    + 貼紙
+                  </button>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden mb-3 border border-slate-200/60">
+                <div class="h-full ${res.barAccent} rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+              </div>
+
+              <!-- Sticker Pad Area -->
+              <div class="min-h-[52px] bg-white/90 rounded-xl border-2 border-dashed border-slate-200 p-2.5 flex flex-wrap items-center gap-1.5">
+                ${stickersHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * =====================================================================
+     * COPY RESULT (Uses document.execCommand for iframe compatibility)
+     * =====================================================================
+     */
+    function copyResultText() {
+      const res = RESULTS[currentNodeId];
+      if (!res) return;
+      const shareText = `🎤 我在「CWSF偶像就是你！」測出本命偶像曲風是：【${res.nameZh}（${res.nameJp}）】${res.emoji}\n🌟 代表偶像：${res.artists.join('、')}\n你也來測測你的命定 J-Pop 偶像曲風吧！`;
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        playSound('clickBlue');
+        showToast('📋', '已複製測驗結果，快去分享吧！');
+      } catch (e) {
+        showToast('ℹ️', '無法自動複製，請手動截圖分享！');
+      }
+    }
+
+    /**
+     * =====================================================================
+     * RESET MODAL CONTROLS
+     * =====================================================================
+     */
+    function openResetModal() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmResetVotes() {
+      votesData = { R1: [], R2: [], R3: [], R4: [] };
+      saveVotes();
+      hasVotedThisRound = false;
+      updateTotalBadges();
+      renderVotingBoard();
+      if (RESULTS[currentNodeId]) {
+        updateResultVoteUI();
+      }
+      closeResetModal();
+      playSound('clickBlue');
+      showToast('🗑️', '已清空所有貼紙投票數據！');
+    }
+
+    /**
+     * =====================================================================
+     * INITIALIZE ON LOAD
+     * =====================================================================
+     */
+    window.onload = function () {
+      loadVotes();
+      updateTotalBadges();
+      renderQuizState();
+    };
+  </script>
+</body>
+</html>
