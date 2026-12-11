@@ -363,9 +363,14 @@
         <div class="bg-white/95 backdrop-blur rounded-3xl border-4 border-sky-200 shadow-card p-5 sm:p-7">
           <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
             <div>
-              <span class="inline-block bg-sky-100 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full mb-1.5">
-                下半部：橫條式貼紙投票區
-              </span>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="inline-block bg-sky-100 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full">
+                  下半部：橫條式貼紙投票區
+                </span>
+                <span id="cloudSyncBadge" class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                  🟡 本機模式（未連接雲端）
+                </span>
+              </div>
               <h2 class="text-xl sm:text-2xl font-black text-slate-900">
                 實時人氣貼紙投票牆 🎨
               </h2>
@@ -374,7 +379,10 @@
               </p>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="manualRefreshCloud()" class="bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl transition cursor-pointer" title="立即從雲端更新票數">
+                🔄 刷新票數
+              </button>
               <button type="button" onclick="restartQuiz(); switchTab('quiz');" class="bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
                 ✨ 去測驗投票
               </button>
@@ -389,7 +397,10 @@
 
           <!-- Direct Quick-Stick Note for Booth Visitors -->
           <div class="mt-5 bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
-            <span class="font-bold">💡 攤位模式提示：所有貼紙會自動儲存在本裝置中，賓客完成測驗即可貼紙累積人氣；也可直接點擊各曲風右側的「+ 快速貼紙」補貼。</span>
+            <span class="font-bold">💡 雲端同步說明：設定 Google 試算表網址後，所有賓客用手機掃描 QR Code 投票，貼紙牆會每 4 秒自動實時更新！</span>
+            <button type="button" onclick="openCloudConfigModal()" class="bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0">
+              ⚙️ 雲端連線設定
+            </button>
           </div>
         </div>
       </section>
@@ -397,9 +408,33 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-6 text-center text-xs text-slate-400 font-medium py-2">
-      CWSF偶像就是你！｜偶像 × J-Pop 多元曲風大探索・互動心理測驗小工具
+    <footer class="mt-6 text-center text-xs text-slate-400 font-medium py-2 flex flex-wrap items-center justify-center gap-2">
+      <span>CWSF偶像就是你！｜偶像 × J-Pop 多元曲風大探索・互動心理測驗小工具</span>
+      <button type="button" onclick="openCloudConfigModal()" class="underline hover:text-pink-500 transition cursor-pointer">
+        [⚙️ 雲端同步設定]
+      </button>
     </footer>
+  </div>
+
+  <!-- Cloud Sync Configuration Modal -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-sky-200 max-w-md w-full p-6 shadow-2xl animate-popIn">
+      <div class="text-3xl mb-2 text-center">☁️</div>
+      <h3 class="text-lg font-black text-slate-900 text-center mb-1">Google 試算表雲端同步設定</h3>
+      <p class="text-xs text-slate-500 text-center mb-4 leading-relaxed">
+        貼上 Google Apps Script 部署後的「網頁應用程式網址（Web App URL）」，即可讓全場手機與平板即時同步貼紙投票結果。
+      </p>
+      <label for="cloudUrlInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">Web App 網址（https://script.google.com/macros/s/.../exec）</label>
+      <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/xxxxxx/exec" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none text-xs sm:text-sm text-slate-800 mb-4" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeCloudConfigModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+          關閉
+        </button>
+        <button type="button" onclick="saveCloudUrlSetting()" class="py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm transition cursor-pointer">
+          儲存並連線
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Custom Reset Confirmation Modal (NO native confirm/alert!) -->
@@ -430,11 +465,29 @@
   <script>
     /**
      * =====================================================================
-     * DATA MODEL (Strictly aligned with Test.docx content & routing)
+     * CLOUD SYNC CONFIGURATION (Google Apps Script Web App URL)
+     * 將部署好的 Google Apps Script 網址貼在下方引號內，上傳 GitHub 後全場所有裝置即會自動連線！
      * =====================================================================
      */
+    const DEFAULT_CLOUD_API_URL = "";
+    const CLOUD_URL_STORAGE_KEY = 'jpop_idol_cloud_api_url_v1';
+
+    /**
+     * =====================================================================
+     * QUIZ DATA, STICKER PALETTE & GENRE RESULTS
+     * =====================================================================
+     */
+    const STICKER_COLORS = [
+      { name: '應援粉', hex: '#EC4899' },
+      { name: '天空藍', hex: '#0EA5E9' },
+      { name: '檸檬黃', hex: '#FACC15' },
+      { name: '薄荷綠', hex: '#10B981' },
+      { name: '夢幻紫', hex: '#8B5CF6' },
+      { name: '熱情紅', hex: '#F43F5E' },
+    ];
+
     const QUIZ_NODES = {
-      'Q1': {
+      Q1: {
         id: 'Q1',
         step: 1,
         badge: 'Q1｜耳機聽歌首選',
@@ -442,18 +495,8 @@
         category: '耳機聽歌首選',
         question: '平時戴上耳機聽歌，你最先被什麼吸引？',
         options: [
-          {
-            label: 'A',
-            colorType: 'pink',
-            text: '輕快好記的旋律、充滿感染力的歌聲',
-            next: 'Q2-A',
-          },
-          {
-            label: 'B',
-            colorType: 'blue',
-            text: '強勁重低音、樂器演奏或超炸節奏',
-            next: 'Q2-B',
-          },
+          { label: 'A', colorType: 'pink', next: 'Q2-A', text: '輕快好記的旋律、充滿感染力的歌聲' },
+          { label: 'B', colorType: 'blue', next: 'Q2-B', text: '強勁重低音、樂器演奏或超炸節奏' },
         ],
       },
       'Q2-A': {
@@ -464,18 +507,8 @@
         category: '旋律色彩',
         question: '你更喜歡哪種旋律色彩？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '溫暖明亮、青春感滿滿',
-            next: 'Q3-A',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '甜美外表下藏著一點反叛或神秘感',
-            next: 'Q3-B',
-          },
+          { label: '1', colorType: 'pink', next: 'Q3-A', text: '溫暖明亮、青春感滿滿' },
+          { label: '2', colorType: 'blue', next: 'Q3-B', text: '甜美外表下藏著一點反叛或神秘感' },
         ],
       },
       'Q2-B': {
@@ -486,18 +519,8 @@
         category: '節奏律動',
         question: '哪種節奏最能讓你跟著點頭？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '酷炫俐落的電子舞曲與 R&B 節拍',
-            next: 'Q3-B',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '超高速、充滿動漫熱血感的疾走旋律',
-            next: 'Q3-A',
-          },
+          { label: '1', colorType: 'pink', next: 'Q3-B', text: '酷炫俐落的電子舞曲與 R&B 節拍' },
+          { label: '2', colorType: 'blue', next: 'Q3-A', text: '超高速、充滿動漫熱血感的疾走旋律' },
         ],
       },
       'Q3-A': {
@@ -508,106 +531,56 @@
         category: '舞台視覺',
         question: '舞台上哪種視覺風格最吸引你？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '閃亮華麗的公主風，或整齊的青春制服',
-            next: 'Q4-A',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '暗黑龐克、搖滾皮衣配重金屬元素',
-            next: 'Q4-B',
-          },
+          { label: '1', colorType: 'pink', next: 'Q4-A', text: '閃亮華麗的公主風，或整齊的青春制服' },
+          { label: '2', colorType: 'blue', next: 'Q4-B', text: '暗黑龐克、搖滾皮衣配重金屬元素' },
         ],
       },
       'Q3-B': {
         id: 'Q3-B',
         step: 3,
         badge: 'Q3-B｜舞台魅力',
-        icon: '🌟',
+        icon: '💃',
         category: '舞台魅力',
         question: '你最欣賞偶像在台上的哪種表現？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '刀群舞般整齊劃一的高難度舞蹈動作',
-            next: 'Q4-B',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '彷彿打破次元壁、充滿戲劇張力與世界觀',
-            next: 'Q4-A',
-          },
+          { label: '1', colorType: 'pink', next: 'Q4-B', text: '刀群舞般整齊劃一的高難度舞蹈動作' },
+          { label: '2', colorType: 'blue', next: 'Q4-A', text: '彷彿打破次元壁、充滿戲劇張力與世界觀' },
         ],
       },
       'Q4-A': {
         id: 'Q4-A',
         step: 4,
         badge: 'Q4-A｜追星動力',
-        icon: '💖',
+        icon: '🌟',
         category: '追星動力',
         question: '支持偶像最大的樂趣是什麼？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '見證他們從零開始努力、一步步成長',
-            next: 'Q5-A',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '被高水準唱跳實力與專業舞台魅力折服',
-            next: 'Q5-B',
-          },
+          { label: '1', colorType: 'pink', next: 'Q5-A', text: '見證他們從零開始努力、一步步成長' },
+          { label: '2', colorType: 'blue', next: 'Q5-B', text: '被高水準唱跳實力與專業舞台魅力折服' },
         ],
       },
       'Q4-B': {
         id: 'Q4-B',
         step: 4,
         badge: 'Q4-B｜現場氣氛',
-        icon: '📣',
+        icon: '🔥',
         category: '現場氣氛',
         question: '在演唱會台下，你最想體驗哪種氣氛？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '全場齊心大喊應援口號（Call），熱血沸騰',
-            next: 'Q5-B',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '沉浸在獨特奇幻的音樂世界裡',
-            next: 'Q5-A',
-          },
+          { label: '1', colorType: 'pink', next: 'Q5-B', text: '全場齊心大喊應援口號（Call），熱血沸騰' },
+          { label: '2', colorType: 'blue', next: 'Q5-A', text: '沉浸在獨特奇幻的音樂世界裡' },
         ],
       },
       'Q5-A': {
         id: 'Q5-A',
         step: 5,
         badge: 'Q5-A｜理念信念',
-        icon: '🔥',
+        icon: '💫',
         category: '理念信念',
         question: '哪句話最能代表你的音樂靈魂？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '「王道才是永恒！元氣與笑容能拯救世界！」',
-            next: 'R1',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '「次元壁算什麼？洗腦旋律與奇幻設定才是浪漫！」',
-            next: 'R4',
-          },
+          { label: '1', colorType: 'pink', next: 'R1', text: '「王道才是永恒！元氣與笑容能拯救世界！」' },
+          { label: '2', colorType: 'blue', next: 'R4', text: '「次元壁算什麼？洗腦旋律與奇幻設定才是浪漫！」' },
         ],
       },
       'Q5-B': {
@@ -618,150 +591,90 @@
         category: '舞台震撼',
         question: '哪種舞台震撼最讓你無法抗拒？',
         options: [
-          {
-            label: '1',
-            colorType: 'pink',
-            text: '「可愛與重金屬的反差衝擊，現場跟著搖滾嘶吼！」',
-            next: 'R2',
-          },
-          {
-            label: '2',
-            colorType: 'blue',
-            text: '「前衛電音加上零失誤神級群舞，型格度滿分！」',
-            next: 'R3',
-          },
+          { label: '1', colorType: 'pink', next: 'R2', text: '「可愛與重金屬的反差衝擊，現場跟著搖滾嘶吼！」' },
+          { label: '2', colorType: 'blue', next: 'R3', text: '「前衛電音加上零失誤神級群舞，型格度滿分！」' },
         ],
       },
     };
 
     const RESULTS = {
-      'R1': {
-        id: 'R1',
+      R1: {
         num: 1,
+        emoji: '🎀',
         nameZh: '王道青春系',
         nameJp: '王道アイドルポップ',
         nameEn: 'Orthodox Idol Pop',
-        emoji: '🎀',
+        description: '你喜歡最純粹的偶像魅力！旋律輕快明亮、充滿正能量與成長感，燦爛的笑容與全場齊心的應援最能打動你。',
         artists: ['早安少女組。', '浪花男子'],
         songs: [
-          {
-            artist: '早安少女組。',
-            title: 'モーニング娘。『LOVEマシーン』',
-            videoId: '6A7j6eryPV4',
-          },
-          {
-            artist: '浪花男子',
-            title: 'なにわ男子 - 初心LOVE（うぶらぶ）',
-            videoId: 'e955oEATDBo',
-          },
+          { artist: '早安少女組。（モーニング娘。）', title: 'LOVEマシーン', videoId: '6A7j6eryPV4' },
+          { artist: '浪花男子（なにわ男子）', title: '初心LOVE（うぶらぶ）', videoId: 'e955oEATDBo' },
         ],
-        description:
-          '你喜歡最純粹經典的偶像魅力！旋律輕快明亮、充滿元氣與正能量，服裝華麗甜美，陪伴偶像一起成長、揮動螢光棒應援就是你最幸福的時刻！',
-        headerGradient: 'from-pink-500 via-rose-400 to-pink-400',
         borderClass: 'border-pink-300',
-        barBg: 'bg-pink-50/80',
-        barBorder: 'border-pink-300',
-        barAccent: 'bg-pink-500',
+        headerGradient: 'from-pink-500 to-rose-400',
         badgeClass: 'bg-pink-100 text-pink-700',
+        barBg: 'bg-pink-50/70',
+        barBorder: 'border-pink-200',
+        barAccent: 'bg-gradient-to-r from-pink-500 to-rose-400',
       },
-      'R2': {
-        id: 'R2',
+      R2: {
         num: 2,
+        emoji: '🎸',
         nameZh: '搖滾與重金屬系',
         nameJp: 'ロック・メタル系',
-        nameEn: 'Idol Rock / Kawaii Metal',
-        emoji: '🎸',
+        nameEn: 'Rock & Kawaii Metal',
+        description: '甜美外表下藏著一顆熱血搖滾魂！你最愛可愛偶像與重金屬吉他、嘶吼舞台的反差衝擊，現場氣氛越炸越過癮。',
         artists: ['BABYMETAL', 'BiSH'],
         songs: [
-          {
-            artist: 'BABYMETAL',
-            title: 'BABYMETAL - ギミチョコ！！(Gimme chocolate!!)',
-            videoId: 'WIKqgE4BwAY',
-          },
-          {
-            artist: 'BiSH',
-            title: 'BiSH / プロミスザスター',
-            videoId: 'ox8WVRnb8GA',
-          },
+          { artist: 'BABYMETAL', title: 'ギミチョコ！！- Gimme chocolate!!', videoId: 'WIKqgE4BwAY' },
+          { artist: 'BiSH', title: 'プロミスザスター', videoId: 'ox8WVRnb8GA' },
         ],
-        description:
-          '你不愛按牌理出牌！將甜美唱腔與重金屬、龐克搖滾結合的強烈反差感最能點燃你的熱血，現場爆發力十足的舞台演出最讓你著迷！',
-        headerGradient: 'from-rose-700 via-red-600 to-orange-500',
         borderClass: 'border-rose-300',
-        barBg: 'bg-rose-50/80',
-        barBorder: 'border-rose-300',
-        barAccent: 'bg-rose-600',
+        headerGradient: 'from-rose-600 via-red-600 to-slate-900',
         badgeClass: 'bg-rose-100 text-rose-700',
+        barBg: 'bg-rose-50/70',
+        barBorder: 'border-rose-200',
+        barAccent: 'bg-gradient-to-r from-rose-500 to-red-600',
       },
-      'R3': {
-        id: 'R3',
+      R3: {
         num: 3,
+        emoji: '💎',
         nameZh: '電音與時尚舞曲系',
         nameJp: 'エレクトロ・ダンス系',
-        nameEn: 'Electro / Dance Idol',
-        emoji: '💎',
+        nameEn: 'Electro & Dance Pop',
+        description: '你對前衛節拍與高水準舞台表現毫無抵抗力！未來感電音、時尚 R&B 搭配零失誤刀群舞，型格度滿分。',
         artists: ['Perfume', 'JO1'],
         songs: [
-          {
-            artist: 'Perfume',
-            title: 'Perfume「ポリリズム」',
-            videoId: 'KbiSxunJatM',
-          },
-          {
-            artist: 'JO1',
-            title: 'JO1『無限大(INFINITY)』',
-            videoId: 'U-n1BR5JCDI',
-          },
+          { artist: 'Perfume', title: 'ポリリズム', videoId: 'KbiSxunJatM' },
+          { artist: 'JO1', title: '無限大(INFINITY)', videoId: 'U-n1BR5JCDI' },
         ],
-        description:
-          '你是極致的視覺與節奏控！融合 Techno 電音、R&B 與刀群舞般整齊俐落的高難度舞蹈，前衛時尚又充滿國際感的型格舞台最對你胃口！',
-        headerGradient: 'from-sky-500 via-cyan-500 to-blue-500',
         borderClass: 'border-sky-300',
-        barBg: 'bg-sky-50/80',
-        barBorder: 'border-sky-300',
-        barAccent: 'bg-sky-500',
+        headerGradient: 'from-sky-500 via-blue-600 to-indigo-600',
         badgeClass: 'bg-sky-100 text-sky-700',
+        barBg: 'bg-sky-50/70',
+        barBorder: 'border-sky-200',
+        barAccent: 'bg-gradient-to-r from-sky-500 to-indigo-500',
       },
-      'R4': {
-        id: 'R4',
+      R4: {
         num: 4,
+        emoji: '⚡',
         nameZh: '二次元與電波系',
         nameJp: '二次元・電波系',
-        nameEn: '2D / Denpa Idol',
-        emoji: '⚡',
+        nameEn: '2D Anime & Denpa Pop',
+        description: '二次元與奇幻世界觀才是你的浪漫！超高速疾走節奏、洗腦電波旋律與戲劇張力十足的演出，讓你瞬間沉浸其中。',
         artists: ['Love Live!', '電波組.inc'],
         songs: [
-          {
-            artist: 'Love Live!',
-            title: "μ's「Snow halation」",
-            videoId: 'vJ3jNTH2QL0',
-          },
-          {
-            artist: '電波組.inc',
-            title: 'でんぱ組.inc「でんでんぱっしょん」',
-            videoId: 'fMHj3U3-RA4',
-          },
+          { artist: "Love Live!（μ's）", title: 'Snow halation', videoId: 'vJ3jNTH2QL0' },
+          { artist: '電波組.inc（でんぱ組.inc）', title: 'でんでんぱっしょん', videoId: 'fMHj3U3-RA4' },
         ],
-        description:
-          '你熱愛獨一無二的日本次文化！無論是打破次元壁的動漫聲優企劃，還是節奏超快、一聽就停不下來的奇幻洗腦電波旋律，都是你的最愛！',
-        headerGradient: 'from-amber-400 via-orange-400 to-purple-500',
         borderClass: 'border-amber-300',
-        barBg: 'bg-amber-50/80',
-        barBorder: 'border-amber-300',
-        barAccent: 'bg-amber-500',
+        headerGradient: 'from-amber-400 via-orange-400 to-pink-500',
         badgeClass: 'bg-amber-100 text-amber-800',
+        barBg: 'bg-amber-50/70',
+        barBorder: 'border-amber-200',
+        barAccent: 'bg-gradient-to-r from-amber-400 to-pink-500',
       },
     };
-
-    // Colorful Dot Stickers (like real stationery round dot stickers for Open Day!)
-    const STICKER_COLORS = [
-      { id: 'pink', name: '應援粉', hex: '#EC4899', ring: 'ring-pink-400' },
-      { id: 'sky', name: '天空藍', hex: '#0EA5E9', ring: 'ring-sky-400' },
-      { id: 'amber', name: '元氣黃', hex: '#FACC15', ring: 'ring-amber-400' },
-      { id: 'purple', name: '夢幻紫', hex: '#A855F7', ring: 'ring-purple-400' },
-      { id: 'emerald', name: '薄荷綠', hex: '#10B981', ring: 'ring-emerald-400' },
-      { id: 'rose', name: '熱血紅', hex: '#F43F5E', ring: 'ring-rose-400' },
-    ];
 
     /**
      * =====================================================================
@@ -777,6 +690,8 @@
     let soundEnabled = true;
     let synth = null;
     let currentBgmIndex = 0;
+    let cloudPollTimer = null;
+    let isSyncingCloud = false;
 
     // Default seed data (starts clean at 0 so Open Day booth counts accurately!)
     let votesData = {
@@ -785,6 +700,30 @@
       R3: [],
       R4: [],
     };
+
+    function getActiveCloudUrl() {
+      if (DEFAULT_CLOUD_API_URL && DEFAULT_CLOUD_API_URL.trim() !== '') {
+        return DEFAULT_CLOUD_API_URL.trim();
+      }
+      try {
+        const saved = window.localStorage.getItem(CLOUD_URL_STORAGE_KEY);
+        return saved ? saved.trim() : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateCloudBadgeUI(stateText, isConnected) {
+      const badge = document.getElementById('cloudSyncBadge');
+      if (!badge) return;
+      if (isConnected) {
+        badge.className = 'inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full';
+        badge.textContent = stateText || '🟢 雲端實時同步中（每 4 秒自動更新）';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full';
+        badge.textContent = stateText || '🟡 本機模式（設定雲端網址可跨機同步）';
+      }
+    }
 
     function loadVotes() {
       try {
@@ -805,6 +744,139 @@
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(votesData));
       } catch (e) {
         // Ignore storage restriction gracefully
+      }
+    }
+
+    /**
+     * =====================================================================
+     * REAL-TIME CLOUD SYNC ENGINE (GET / POST to Google Apps Script)
+     * =====================================================================
+     */
+    async function fetchCloudVotes(silent = true) {
+      const url = getActiveCloudUrl();
+      if (!url) {
+        updateCloudBadgeUI('🟡 本機模式（設定雲端網址可跨機同步）', false);
+        return;
+      }
+      if (isSyncingCloud) return;
+      isSyncingCloud = true;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error('Network response was not ok');
+        const data = await res.json();
+        if (data && data.stickers) {
+          ['R1', 'R2', 'R3', 'R4'].forEach((key) => {
+            const arr = Array.isArray(data.stickers[key]) ? data.stickers[key] : [];
+            votesData[key] = arr.map((item, idx) => {
+              if (typeof item === 'string') {
+                // Deterministic slight rotation based on index so stickers don't jitter on every poll
+                const pseudoRot = ((idx * 17) % 25) - 12;
+                return { color: item, rot: pseudoRot };
+              }
+              return item;
+            });
+          });
+          saveVotes();
+          updateTotalBadges();
+          if (currentTab === 'board') {
+            renderVotingBoard();
+          }
+          updateCloudBadgeUI('🟢 雲端實時同步中（每 4 秒自動更新）', true);
+          if (!silent) {
+            showToast('☁️', '已從雲端同步最新貼紙投票結果！');
+          }
+        }
+      } catch (err) {
+        updateCloudBadgeUI('🟠 雲端連線異常（暫用本機快取）', false);
+        if (!silent) {
+          showToast('⚠️', '雲端連線失敗，請檢查 Web App 網址與權限設定');
+        }
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function postCloudVote(genreId, colorHex) {
+      const url = getActiveCloudUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'vote',
+            genre: genreId,
+            color: colorHex,
+          }),
+        });
+        // Fetch latest state right after posting
+        setTimeout(() => fetchCloudVotes(true), 600);
+      } catch (e) {
+        // Ignore network failure gracefully; optimistic UI is already shown
+      }
+    }
+
+    async function postCloudReset() {
+      const url = getActiveCloudUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'reset' }),
+        });
+      } catch (e) {
+        // Ignore network error
+      }
+    }
+
+    function manualRefreshCloud() {
+      const url = getActiveCloudUrl();
+      if (!url) {
+        openCloudConfigModal();
+        return;
+      }
+      playSound('clickBlue');
+      fetchCloudVotes(false);
+    }
+
+    function startCloudPolling() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      fetchCloudVotes(true);
+      cloudPollTimer = setInterval(() => {
+        fetchCloudVotes(true);
+      }, 4000);
+    }
+
+    function openCloudConfigModal() {
+      const input = document.getElementById('cloudUrlInput');
+      if (input) {
+        input.value = getActiveCloudUrl();
+      }
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function closeCloudConfigModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function saveCloudUrlSetting() {
+      const input = document.getElementById('cloudUrlInput');
+      const val = input ? input.value.trim() : '';
+      try {
+        window.localStorage.setItem(CLOUD_URL_STORAGE_KEY, val);
+      } catch (e) {}
+      closeCloudConfigModal();
+      if (val) {
+        showToast('☁️', '已儲存雲端網址，正在連線同步...');
+        fetchCloudVotes(false);
+      } else {
+        updateCloudBadgeUI('🟡 本機模式（設定雲端網址可跨機同步）', false);
+        showToast('ℹ️', '已切換回本機單機模式');
       }
     }
 
@@ -1163,6 +1235,7 @@
       playSound('sticker');
       updateTotalBadges();
       updateResultVoteUI();
+      postCloudVote(currentNodeId, selectedStickerColor);
       showToast('🎨', `成功為「${RESULTS[currentNodeId].nameZh}」貼上圓點貼紙！`);
     }
 
@@ -1178,6 +1251,7 @@
       playSound('sticker');
       updateTotalBadges();
       renderVotingBoard(resultId);
+      postCloudVote(resultId, randomColor);
       showToast('✨', `已為「${RESULTS[resultId].nameZh}」新增 1 張圓點貼紙！`);
     }
 
@@ -1306,6 +1380,7 @@
       if (RESULTS[currentNodeId]) {
         updateResultVoteUI();
       }
+      postCloudReset();
       closeResetModal();
       playSound('clickBlue');
       showToast('🗑️', '已清空所有貼紙投票數據！');
@@ -1320,6 +1395,7 @@
       loadVotes();
       updateTotalBadges();
       renderQuizState();
+      startCloudPolling();
     };
   </script>
 </body>
